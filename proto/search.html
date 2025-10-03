@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书签管家 - 搜索状态</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入TDesign -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tdesign-vue/dist/tdesign.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0052D9',
+                        secondary: '#4E5969',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                        info: '#86909C',
+                        light: '#F2F3F5',
+                        dark: '#1D2129',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .sidebar-shadow {
+                box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+            }
+            .nav-btn {
+                @apply flex items-center justify-center w-10 h-10 rounded-md transition-colors duration-200;
+            }
+            .nav-btn-active {
+                @apply bg-primary/10 text-primary;
+            }
+            .nav-btn-inactive {
+                @apply hover:bg-gray-200 text-gray-600;
+            }
+            .favicon {
+                @apply w-8 h-8 rounded flex items-center justify-center bg-gray-100 text-sm font-medium;
+            }
+            .search-result-item {
+                @apply p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150;
+            }
+            .search-highlight {
+                @apply bg-yellow-200 text-yellow-800 px-0.5 rounded;
+            }
+            .search-type-badge {
+                @apply text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- 模拟浏览器背景内容 -->
+    <div class="flex h-[400px] w-full">
+        <!-- 网页内容区域 -->
+        <div class="flex-1 bg-white p-8 overflow-y-auto">
+            <h1 class="text-2xl font-bold text-gray-800 mb-4">示例网页内容</h1>
+            <p class="text-gray-600">这是浏览器主内容区域，侧边栏显示在右侧。</p>
+        </div>
+        
+        <!-- 侧边栏 -->
+        <div class="w-[320px] bg-white sidebar-shadow plugin-sidebar overflow-hidden flex">
+            <!-- 主内容区域 -->
+            <div class="flex-1 flex flex-col">
+                <!-- 顶部按钮区 -->
+                <div class="p-3 flex items-center justify-between border-b border-gray-200">
+                    <div class="flex space-x-2">
+                        <h3 class="font-medium text-gray-800">搜索结果</h3>
+                <button class="nav-btn nav-btn-inactive" title="收缩">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- 搜索栏 (搜索中状态) -->
+            <div class="p-3 border-b border-gray-200">
+                <div class="relative">
+                    <input type="text" value="react hooks" class="w-full py-2 pl-10 pr-10 rounded-lg border-2 border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all">
+                    <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 主内容区 - 搜索结果 -->
+            <div class="flex-1 overflow-y-auto">
+                <!-- 搜索结果统计 -->
+                <div class="p-3 border-b border-gray-200">
+                    <p class="text-sm text-gray-500">找到 <span class="text-primary font-medium">8</span> 个相关结果</p>
+                </div>
+                
+                <!-- 搜索结果列表 -->
+                <div class="">
+                    <!-- 书签搜索结果 -->
+                    <div class="search-result-item">
+                        <div class="flex items-start">
+                            <div class="favicon bg-blue-100 text-blue-600 mr-3 flex-shrink-0">R</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-medium text-gray-800">React 18 <span class="search-highlight">Hooks</span> 新特性详解</h4>
+                                    <span class="search-type-badge">书签</span>
+                                </div>
+                                <p class="text-xs text-gray-500 truncate mt-1">reactjs.org/docs/hooks-intro.html</p>
+                                <p class="text-xs text-gray-600 mt-2 line-clamp-2">了解 React 18 中 <span class="search-highlight">Hooks</span> 的最新特性和最佳实践，包括 useTransition、useDeferredValue 等新 <span class="search-highlight">Hooks</span> 的使用方法。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 书签搜索结果 -->
+                    <div class="search-result-item">
+                        <div class="flex items-start">
+                            <div class="favicon bg-green-100 text-green-600 mr-3 flex-shrink-0">B</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-medium text-gray-800">React <span class="search-highlight">Hooks</span> 性能优化指南</h4>
+                                    <span class="search-type-badge">书签</span>
+                                </div>
+                                <p class="text-xs text-gray-500 truncate mt-1">blog.csdn.net/react-hooks-performance</p>
+                                <p class="text-xs text-gray-600 mt-2 line-clamp-2">深入探讨 React <span class="search-highlight">Hooks</span> 应用中的性能优化技巧，包括 useMemo、useCallback 的合理使用以及避免不必要的重渲染。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 稍后再看搜索结果 -->
+                    <div class="search-result-item">
+                        <div class="flex items-start">
+                            <div class="relative w-24 h-16 bg-gray-200 rounded overflow-hidden mr-3 flex-shrink-0">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-medium text-gray-800">React <span class="search-highlight">Hooks</span> 实战教程</h4>
+                                    <span class="search-type-badge">稍后看</span>
+                                </div>
+                                <p class="text-xs text-gray-500 truncate mt-1">youtube.com/watch?v=react-hooks-tutorial</p>
+                                <p class="text-xs text-gray-600 mt-2 line-clamp-2">通过实际项目学习 React <span class="search-highlight">Hooks</span> 的应用，从基础到高级，涵盖 useState、useEffect、自定义 <span class="search-highlight">Hooks</span> 等内容。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 常用网页搜索结果 -->
+                    <div class="search-result-item">
+                        <div class="flex items-start">
+                            <div class="favicon bg-purple-100 text-purple-600 mr-3 flex-shrink-0">D</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-medium text-gray-800">React <span class="search-highlight">Hooks</span> 文档</h4>
+                                    <span class="search-type-badge">常用</span>
+                                </div>
+                                <p class="text-xs text-gray-500 truncate mt-1">react.dev/reference/react/hooks</p>
+                                <p class="text-xs text-gray-600 mt-2 line-clamp-2">React 官方 <span class="search-highlight">Hooks</span> 文档，包含所有内置 <span class="search-highlight">Hooks</span> 的详细说明和使用示例。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 搜索建议 -->
+                    <div class="p-3 border-t border-gray-200">
+                        <h4 class="text-sm font-medium text-gray-700 mb-2">搜索建议</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center text-sm text-gray-600 hover:text-primary cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                react hooks best practices
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600 hover:text-primary cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                react hooks vs classes
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600 hover:text-primary cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                react hooks interview questions
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧工具栏 -->
+            <div class="w-14 border-l border-gray-200 flex flex-col items-center py-6 space-y-8 bg-white">
+                <button class="flex flex-col items-center text-gray-500 hover:text-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <span class="text-[10px]">主页</span>
+                </button>
+                <button class="flex flex-col items-center text-gray-500 hover:text-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-[10px]">稍后再看</span>
+                </button>
+                <button class="flex flex-col items-center text-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                    <span class="text-[10px]">书签</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 浮动菜单 - 展开/收起按钮 -->
+    <div class="floating-menu">
+        <button id="toggleSidebarBtn" class="floating-btn bg-primary text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        // 获取DOM元素
+        const sidebar = document.querySelector('.plugin-sidebar');
+        const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+        
+        // 切换侧边栏显示/隐藏
+        toggleSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('hidden');
+        });
+        
+        // 为右侧工具栏按钮添加事件监听
+        const navButtons = document.querySelectorAll('.w-14 button');
+        navButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                // 这里可以添加页面切换逻辑
+                console.log('导航到:', button.querySelector('span').textContent);
+            });
+        });
+    </script>
+</body>
+</html>
