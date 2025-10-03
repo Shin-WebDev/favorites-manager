@@ -49,113 +49,358 @@
         
         <!-- 右侧：插件面板 -->
         <div id="pluginPanel" class="w-[400px] bg-white border-l border-gray-200 flex h-[600px]">
-            <!-- 主内容区域 -->
-            <div class="flex-1 flex flex-col">
-                <!-- 顶部按钮区 -->
-                <div class="p-3 border-b border-gray-200">
-                    <h3 class="font-medium text-gray-800">收藏</h3>
-                </div>
-                
-                <!-- 搜索栏 -->
-                <div class="p-3 border-b border-gray-200">
-                    <div class="relative">
-                        <input type="text" placeholder="搜索书签、标签..." class="w-full py-2 pl-10 pr-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
-                        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </div>
-                </div>
-            
-                <!-- 常用网页区 -->
-                <div class="p-3 border-b border-gray-200">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="font-medium text-gray-800">常用网页</h3>
-                        <button class="text-xs text-primary hover:underline">管理</button>
-                    </div>
-                    <div class="grid grid-cols-4 gap-2">
-                        <div class="flex flex-col items-center">
-                            <div class="w-8 h-8 rounded bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-medium mb-1">G</div>
-                            <span class="text-xs text-center text-gray-600 truncate w-full">GitHub</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <div class="w-8 h-8 rounded bg-red-100 text-red-600 flex items-center justify-center text-sm font-medium mb-1">S</div>
-                            <span class="text-xs text-center text-gray-600 truncate w-full">Stack</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <div class="w-8 h-8 rounded bg-yellow-100 text-yellow-600 flex items-center justify-center text-sm font-medium mb-1">M</div>
-                            <span class="text-xs text-center text-gray-600 truncate w-full">掘金</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <div class="w-8 h-8 rounded bg-green-100 text-green-600 flex items-center justify-center text-sm font-medium mb-1">+</div>
-                            <span class="text-xs text-center text-gray-600 truncate w-full">添加</span>
-                        </div>
-                    </div>
-                </div>
-            
-                <!-- 主内容区 - 智能书签 -->
-                <div class="overflow-y-auto" style="height: 400px;">
-                    <!-- 标签分类 -->
-                    <div class="p-3 border-b border-gray-200">
-                        <h3 class="font-medium text-gray-800 mb-3">分类</h3>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="flex items-center p-2 rounded-lg bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 cursor-pointer">
-                                <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mr-3">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-medium text-gray-800">AI推荐</h4>
-                                    <p class="text-xs text-gray-500">为你精选 8 个内容</p>
+                        <!-- 主内容区域 -->
+                        <div class="flex-1 flex flex-col">
+                            <!-- 顶部标题栏 -->
+                            <div class="p-3 border-b border-gray-200 flex items-center justify-between">
+                                <h3 class="font-medium text-gray-800">欢迎使用</h3>
+                                <div class="flex items-center space-x-2">
+                                    <!-- 搜索图标 -->
+                                    <button class="p-2 hover:bg-gray-100 rounded-lg" title="搜索">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                        </svg>
+                                    </button>
+                                    <!-- 设置图标 -->
+                                    <button class="p-2 hover:bg-gray-100 rounded-lg" title="自定义与重新排序">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                    </button>
                                 </div>
                             </div>
+            
+                        <!-- 主内容区 - 模块化布局 -->
+                        <div class="overflow-y-auto" style="height: 500px;">
                             
-                            <div class="flex items-center p-2 rounded-lg bg-white border border-gray-200 cursor-pointer">
-                                <div class="w-10 h-10 rounded-lg bg-yellow-100 text-yellow-600 flex items-center justify-center mr-3">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                                    </svg>
+                            <!-- 模块1: 常用网页 -->
+                            <div class="p-3 border-b border-gray-200">
+                                <div class="mb-3">
+                                    <h3 class="font-medium text-gray-800">常用网页</h3>
                                 </div>
-                                <div>
-                                    <h4 class="text-sm font-medium text-gray-800">开发</h4>
-                                    <p class="text-xs text-gray-500">3 个书签</p>
+                                <div class="grid grid-cols-4 gap-3">
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-medium mb-2">G</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">GitHub</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-sm font-medium mb-2">S</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">Stack</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-yellow-100 text-yellow-600 flex items-center justify-center text-sm font-medium mb-2">M</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">掘金</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center text-sm font-medium mb-2">V</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">Vue</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center text-sm font-medium mb-2">R</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">React</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-medium mb-2">N</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">Node</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center text-sm font-medium mb-2">F</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">Figma</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center text-sm font-medium mb-2">+</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">添加</span>
+                                    </div>
+                                </div>
+                                <!-- 分页指示器 -->
+                                <div class="flex items-center justify-center mt-3 space-x-2">
+                                    <div class="flex space-x-1">
+                                        <button class="w-2 h-2 rounded-full bg-primary"></button>
+                                        <button class="w-2 h-2 rounded-full bg-gray-300"></button>
+                                        <button class="w-2 h-2 rounded-full bg-gray-300"></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 模块2: AI推荐常用网页 -->
+                            <div class="p-3 border-b border-gray-200">
+                                <div class="mb-3">
+                                    <h3 class="font-medium text-gray-800">程序员</h3>
+                                </div>
+                                <div class="grid grid-cols-4 gap-3">
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600 flex items-center justify-center text-sm font-medium mb-2">A</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">AI工具</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-green-100 to-emerald-100 text-green-600 flex items-center justify-center text-sm font-medium mb-2">D</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">设计</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-100 to-violet-100 text-purple-600 flex items-center justify-center text-sm font-medium mb-2">P</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">产品</span>
+                                    </div>
+                                    <div class="flex flex-col items-center p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-100 to-amber-100 text-orange-600 flex items-center justify-center text-sm font-medium mb-2">M</div>
+                                        <span class="text-xs text-center text-gray-600 truncate w-full">营销</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 模块3: AI分类 -->
+                            <div class="p-3 border-b border-gray-200">
+                                <div class="mb-3">
+                                    <h3 class="font-medium text-gray-800">为你分类</h3>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                                                </svg>
+                                            </div>
+                                            <span class="text-sm text-gray-700">开发工具</span>
+                                            <span class="text-xs text-gray-500">(12)</span>
+                                        </div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 rounded-lg bg-green-100 text-green-600 flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                                                </svg>
+                                            </div>
+                                            <span class="text-sm text-gray-700">学习资源</span>
+                                            <span class="text-xs text-gray-500">(8)</span>
+                                        </div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </div>
+                                            <span class="text-sm text-gray-700">娱乐</span>
+                                            <span class="text-xs text-gray-500">(6)</span>
+                                        </div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 模块4: 稍后再看 -->
+                            <div class="p-3 border-b border-gray-200">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium text-gray-800">稍后再看</h3>
+                                    <span class="text-xs text-gray-500">3项</span>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-8 h-8 rounded bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-medium flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-gray-800 truncate">如何高效学习编程</h4>
+                                            <div class="w-full bg-gray-200 rounded-full h-1 mt-1">
+                                                <div class="bg-blue-600 h-1 rounded-full" style="width: 75%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-8 h-8 rounded bg-green-100 text-green-600 flex items-center justify-center text-sm font-medium flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-gray-800 truncate">前端性能优化指南</h4>
+                                            <div class="w-full bg-gray-200 rounded-full h-1 mt-1">
+                                                <div class="bg-blue-600 h-1 rounded-full" style="width: 20%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-8 h-8 rounded bg-purple-100 text-purple-600 flex items-center justify-center text-sm font-medium flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-gray-800 truncate">AI工具使用技巧</h4>
+                                            <div class="w-full bg-gray-200 rounded-full h-1 mt-1">
+                                                <div class="bg-green-600 h-1 rounded-full" style="width: 100%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 模块5: 我的书签 -->
+                            <div class="p-3 border-b border-gray-200">
+                                <div class="mb-3">
+                                    <h3 class="font-medium text-gray-800">我的书签</h3>
+                                </div>
+                                <div class="space-y-1">
+                                    <!-- 根目录 -->
+                                    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                                        <div class="flex items-center space-x-2">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z" />
+                                            </svg>
+                                            <span class="text-sm text-gray-700">所有书签</span>
+                                            <span class="text-xs text-gray-500">(36)</span>
+                                        </div>
+                                        <button class="p-1 hover:bg-gray-100 rounded">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- 开发工具 -->
+                                    <div class="ml-4">
+                                        <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                                            <div class="flex items-center space-x-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                                                </svg>
+                                                <span class="text-sm text-gray-700">开发工具</span>
+                                                <span class="text-xs text-gray-500">(12)</span>
+                                            </div>
+                                            <button class="p-1 hover:bg-gray-100 rounded">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        
+                                        <!-- 开发工具子项 -->
+                                        <div class="ml-6 space-y-1">
+                                            <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                                                <div class="flex items-center space-x-2">
+                                                    <div class="w-4 h-4 bg-blue-100 rounded flex items-center justify-center">
+                                                        <span class="text-xs font-medium text-blue-600">G</span>
+                                                    </div>
+                                                    <span class="text-sm text-gray-600">GitHub</span>
+                                                </div>
+                                                <button class="p-1 hover:bg-gray-100 rounded">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                                                <div class="flex items-center space-x-2">
+                                                    <div class="w-4 h-4 bg-yellow-100 rounded flex items-center justify-center">
+                                                        <span class="text-xs font-medium text-yellow-600">S</span>
+                                                    </div>
+                                                    <span class="text-sm text-gray-600">Stack Overflow</span>
+                                                </div>
+                                                <button class="p-1 hover:bg-gray-100 rounded">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 学习资源 -->
+                                    <div class="ml-4">
+                                        <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                                            <div class="flex items-center space-x-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                                                </svg>
+                                                <span class="text-sm text-gray-700">学习资源</span>
+                                                <span class="text-xs text-gray-500">(8)</span>
+                                            </div>
+                                            <button class="p-1 hover:bg-gray-100 rounded">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 娱乐 -->
+                                    <div class="ml-4">
+                                        <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                                            <div class="flex items-center space-x-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                <span class="text-sm text-gray-700">娱乐</span>
+                                                <span class="text-xs text-gray-500">(6)</span>
+                                            </div>
+                                            <button class="p-1 hover:bg-gray-100 rounded">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 模块6: AI推荐文章 -->
+                            <div class="p-3">
+                                <div class="mb-3">
+                                    <h3 class="font-medium text-gray-800">AI推荐文章</h3>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-8 h-8 rounded bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600 flex items-center justify-center text-sm font-medium flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-gray-800 truncate">2024年前端开发趋势分析</h4>
+                                            <p class="text-xs text-gray-500 truncate mt-1">深度解析最新的前端技术发展方向</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-8 h-8 rounded bg-gradient-to-br from-green-100 to-emerald-100 text-green-600 flex items-center justify-center text-sm font-medium flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-gray-800 truncate">AI辅助编程的最佳实践</h4>
+                                            <p class="text-xs text-gray-500 truncate mt-1">如何有效利用AI工具提升开发效率</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-8 h-8 rounded bg-gradient-to-br from-purple-100 to-violet-100 text-purple-600 flex items-center justify-center text-sm font-medium flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-gray-800 truncate">React 18新特性详解</h4>
+                                            <p class="text-xs text-gray-500 truncate mt-1">全面了解React 18的并发特性</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    
-                    <!-- 书签列表 -->
-                    <div class="divide-y divide-gray-100">
-                        <div class="flex items-center p-3 rounded-md hover:bg-gray-100">
-                            <div class="w-8 h-8 rounded bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-medium mr-3">G</div>
-                            <div class="flex-1 min-w-0">
-                                <h4 class="text-sm font-medium text-gray-800 truncate">GitHub - 开源代码托管平台</h4>
-                                <p class="text-xs text-gray-500 truncate">github.com</p>
-                            </div>
-                            <div class="ml-2">
-                                <span class="text-xs px-1.5 py-0.5 bg-blue-100 text-blue-600 rounded">开发</span>
-                            </div>
-                        </div>
-                        
-                        <div class="flex items-center p-3 rounded-md hover:bg-gray-100">
-                            <div class="w-8 h-8 rounded bg-yellow-100 text-yellow-600 flex items-center justify-center text-sm font-medium mr-3">V</div>
-                            <div class="flex-1 min-w-0">
-                                <h4 class="text-sm font-medium text-gray-800 truncate">Vue.js - 渐进式JavaScript框架</h4>
-                                <p class="text-xs text-gray-500 truncate">vuejs.org</p>
-                            </div>
-                            <div class="ml-2">
-                                <span class="text-xs px-1.5 py-0.5 bg-yellow-100 text-yellow-600 rounded">学习</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 底部操作 -->
-                    <div class="p-3 border-t border-gray-200">
-                        <button class="w-full py-2 px-4 bg-primary text-white rounded-lg hover:bg-primary/90">
-                            导入浏览器书签
-                        </button>
-                    </div>
-                </div>
             </div>
             
             <!-- 右侧菜单栏 -->
