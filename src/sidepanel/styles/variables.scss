@@ -1,0 +1,75 @@
+// TDesign 风格的 CSS 变量
+:root {
+  // 主色调
+  --color-primary: #0052d9;
+  --color-primary-hover: #0041b3;
+  --color-primary-active: #003399;
+
+  // 背景色
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f5f5f5;
+  --color-bg-hover: #f0f0f0;
+  --color-bg-active: #e6e6e6;
+
+  // 文字颜色
+  --color-text-primary: #1d2129;
+  --color-text-secondary: #4e5969;
+  --color-text-tertiary: #86909c;
+  --color-text-disabled: #c9cdd4;
+
+  // 边框颜色
+  --color-border: #e5e6eb;
+  --color-border-hover: #c9cdd4;
+
+  // 成功/警告/错误颜色
+  --color-success: #00a870;
+  --color-warning: #ed7b2f;
+  --color-error: #d54941;
+
+  // 布局尺寸
+  --nav-width: 56px;
+
+  // 圆角
+  --radius-small: 3px;
+  --radius-medium: 6px;
+  --radius-large: 9px;
+
+  // 阴影
+  --shadow-small: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-medium: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --shadow-large: 0 4px 16px rgba(0, 0, 0, 0.15);
+
+  // 过渡
+  --transition-fast: 0.15s;
+  --transition-normal: 0.3s;
+  --transition-slow: 0.5s;
+
+  // 间距
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-xxl: 32px;
+}
+
+// 深色主题
+[data-theme="dark"] {
+  --color-bg-primary: #191919;
+  --color-bg-secondary: #242424;
+  --color-bg-hover: #444444;
+  --color-bg-active: #363d4c;
+
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #c9cdd4;
+  --color-text-tertiary: #86909c;
+  --color-text-disabled: #4e5969;
+
+  --color-border: #2e3542;
+  --color-border-hover: #4e5969;
+
+  // 暗夜模式下使用黑色系
+  --color-primary: #ffffff;
+  --color-primary-hover: #e5e5e5;
+  --color-primary-active: #cccccc;
+}

@@ -1,8 +1,14 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import './style.scss'
+import router from './router'
 import { isWebMode, devLog } from '@/utils/env'
 import { injectMockChrome } from '@/services/chrome/mock'
+import { useTheme } from './composables/useTheme'
+
+// 导入全局样式
+import './styles/variables.scss'
+import './styles/layout.scss'
+import './style.scss'
 
 // Web 开发模式：注入 Mock Chrome API
 if (isWebMode) {
@@ -13,5 +19,13 @@ if (isWebMode) {
   devLog('🔌 插件模式启动')
 }
 
-createApp(App).mount('#app')
+const app = createApp(App)
+
+app.use(router)
+
+app.mount('#app')
+
+// 初始化主题
+const { initTheme } = useTheme()
+initTheme()
 
