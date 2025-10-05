@@ -10,7 +10,7 @@ sidepanel/
 │   └── Bookmarks.vue       # 书签管理（树形结构）
 │
 ├── components/             # 组件
-│   └── Layout/
+│   └── layout/
 │       ├── AppLayout.vue   # 主布局容器
 │       └── SideNav.vue     # 右侧导航菜单
 │

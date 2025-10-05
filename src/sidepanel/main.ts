@@ -3,7 +3,7 @@ import App from './App.vue'
 import router from './router'
 import { isWebMode, devLog } from '@/utils/env'
 import { injectMockChrome } from '@/services/chrome/mock'
-import { useTheme } from './composables/useTheme'
+import { useTheme } from './hooks/useTheme'
 
 // 导入 TDesign
 import TDesign from 'tdesign-vue-next'

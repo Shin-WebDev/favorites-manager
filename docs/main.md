@@ -29,7 +29,7 @@ src/
 ├── sidepanel/              # 侧边栏应用（主应用）
 │   ├── views/              # 页面视图
 │   ├── components/         # 公共组件
-│   ├── composables/        # 组合式函数
+│   ├── hooks/        # 组合式函数
 │   ├── stores/             # Pinia 状态管理
 │   ├── router/             # 路由配置
 │   └── styles/             # 样式文件
@@ -83,7 +83,7 @@ src/
 ### 主题切换 Hook
 
 ```typescript
-// composables/useTheme.ts
+// hooks/useTheme.ts
 export function useTheme() {
   const theme = useStorage<'light' | 'dark' | 'auto'>('theme', 'auto')
   

@@ -17,8 +17,9 @@
       <!-- 主题切换 -->
       <div
         class="nav-item sub-nav-item"
+        :class="{ disabled: isAutoTheme }"
         :title="themeTitle"
-        @click="toggleTheme"
+        @click="handleThemeClick"
       >
         <component :is="themeIcon" class="nav-icon" />
       </div>
@@ -39,16 +40,15 @@ import {
   TimeIcon,
   BookmarkIcon,
   UserIcon,
-  DesktopIcon,
   SunnyIcon,
   MoonIcon,
   SettingIcon,
 } from "tdesign-icons-vue-next";
-import { useTheme } from "../../composables/useTheme";
+import { useTheme } from "../../hooks/useTheme";
 
 const router = useRouter();
 const route = useRoute();
-const { currentTheme, toggleTheme } = useTheme();
+const { currentTheme, setTheme } = useTheme();
 
 const navItems = [
   {
@@ -81,28 +81,58 @@ const navigateTo = (path: string) => {
   router.push(path);
 };
 
-// 主题图标和标题
+// 主题图标和标题 - 只显示当前实际的主题模式
 const themeIcon = computed(() => {
-  switch (currentTheme.value) {
-    case "light":
-      return SunnyIcon;
-    case "dark":
-      return MoonIcon;
-    default:
-      return DesktopIcon;
-  }
+  // 获取实际的主题模式（如果设置为auto，则获取系统主题）
+  const actualTheme = getActualTheme();
+  return actualTheme === "dark" ? MoonIcon : SunnyIcon;
 });
 
 const themeTitle = computed(() => {
-  switch (currentTheme.value) {
-    case "light":
-      return "浅色模式";
-    case "dark":
-      return "深色模式";
-    default:
-      return "跟随系统";
+  // 获取实际的主题模式
+  const actualTheme = getActualTheme();
+  if (isAutoTheme.value) {
+    return `跟随系统 (当前: ${actualTheme === "dark" ? "深色" : "浅色"})`;
   }
+  return actualTheme === "dark" ? "深色模式" : "浅色模式";
 });
+
+// 检查是否为自动主题模式
+const isAutoTheme = computed(() => {
+  return currentTheme.value === "auto";
+});
+
+// 获取实际的主题模式
+const getActualTheme = () => {
+  if (currentTheme.value === "auto") {
+    // 检测系统主题
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+  return currentTheme.value;
+};
+
+// 自定义主题切换逻辑 - 只在light和dark之间切换
+const toggleTheme = () => {
+  const actualTheme = getActualTheme();
+  const newTheme = actualTheme === "dark" ? "light" : "dark";
+  setTheme(newTheme);
+};
+
+// 处理主题点击事件
+const handleThemeClick = () => {
+  // 如果是自动主题模式，则跳转到设置页面
+  if (isAutoTheme.value) {
+    router.push({
+      path: "/settings",
+      query: { module: "general" },
+    });
+  } else {
+    // 否则正常切换主题
+    toggleTheme();
+  }
+};
 </script>
 
 <style scoped lang="scss">
@@ -174,6 +204,19 @@ const themeTitle = computed(() => {
 
   &.avatar-item {
     margin-top: var(--spacing-xs);
+  }
+
+  &.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+
+    &:hover {
+      background: transparent;
+
+      :deep(.nav-icon) {
+        color: var(--color-text-tertiary);
+      }
+    }
   }
 }
 

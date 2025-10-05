@@ -130,7 +130,7 @@ src/sidepanel/styles/
 
 ### 1. 主题切换机制
 
-**文件**: `src/sidepanel/composables/useTheme.ts`
+**文件**: `src/sidepanel/hooks/useTheme.ts`
 
 #### **主题类型定义**
 ```typescript
@@ -284,7 +284,7 @@ if (actualTheme === 'dark') {
 
 ### 1. 主题切换组件
 
-**文件**: `src/sidepanel/components/Layout/SideNav.vue`
+**文件**: `src/sidepanel/components/layout/SideNav.vue`
 
 #### **切换按钮**
 - 位置：右侧导航栏底部

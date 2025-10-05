@@ -110,7 +110,7 @@
 import { ref, reactive, onMounted } from "vue";
 import { ChevronRightIcon } from "tdesign-icons-vue-next";
 import { Select, Switch, Button } from "tdesign-vue-next";
-import { useTheme } from "../../composables/useTheme";
+import { useTheme } from "../../hooks/useTheme";
 
 const { currentTheme, setTheme } = useTheme();
 
