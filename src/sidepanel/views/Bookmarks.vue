@@ -3,218 +3,213 @@
     <!-- 顶部栏 -->
     <header class="page-header">
       <h1 class="page-title">书签管理</h1>
-      <button class="icon-btn" title="搜索">
-        <SearchIcon />
-      </button>
+      <div class="header-actions">
+        <button class="icon-btn" title="搜索">
+          <SearchIcon />
+        </button>
+        <button class="icon-btn" title="设置" @click="goToSettings">
+          <SettingIcon />
+        </button>
+      </div>
     </header>
 
     <!-- 操作按钮 -->
     <div class="action-bar">
-      <button class="action-btn">
-        <ImportIcon />
-        <span>导入书签</span>
-      </button>
-      <button class="action-btn">
-        <ExportIcon />
-        <span>导出书签</span>
-      </button>
-      <button class="action-btn">
-        <OrganizeIcon />
-        <span>整理书签</span>
-      </button>
+      <Button theme="default" shape="round" variant="base" size="small">
+        <template #icon>
+          <StarIcon size="12" />
+        </template>
+        收藏
+      </Button>
+
+      <Button theme="default" shape="round" variant="base" size="small">
+        <template #icon>
+          <DownloadIcon size="12" />
+        </template>
+        导入
+      </Button>
+      <Button theme="default" shape="round" variant="base" size="small">
+        <template #icon>
+          <UploadIcon size="12" />
+        </template>
+        导出
+      </Button>
     </div>
 
     <!-- 书签树 -->
     <div class="page-content">
-      <div class="bookmark-tree">
-        <!-- 根目录 -->
-        <div class="tree-node root">
-          <div class="node-header">
-            <FolderIcon />
-            <span class="node-title">所有书签</span>
-            <span class="node-count">({{ totalCount }})</span>
+      <Tree
+        :data="treeData"
+        :keys="treeKeys"
+        :expand-all="false"
+        :expand-on-click-node="false"
+        :checkable="false"
+        :selectable="true"
+        :hover="true"
+        :line="true"
+        @click="handleTreeClick"
+        @expand="handleTreeExpand"
+      >
+        <template #label="{ node }">
+          <div class="tree-node-content">
+            <component
+              v-if="node.data.icon"
+              :is="node.data.icon"
+              class="tree-node-icon"
+            />
+            <span class="tree-node-title">{{ node.label }}</span>
+            <span v-if="node.data.count" class="tree-node-count">
+              ({{ node.data.count }})
+            </span>
           </div>
-        </div>
-
-        <!-- 分类列表 -->
-        <div
-          v-for="category in categories"
-          :key="category.id"
-          class="tree-node"
-        >
-          <div
-            class="node-header"
-            :class="{ expanded: category.expanded }"
-            @click="toggleCategory(category.id)"
-          >
-            <ChevronIcon class="chevron" />
-            <component :is="category.icon" class="node-icon" />
-            <span class="node-title">{{ category.name }}</span>
-            <span class="node-count">({{ category.count }})</span>
-          </div>
-
-          <!-- 子项目 -->
-          <div v-show="category.expanded" class="node-children">
-            <div
-              v-for="bookmark in category.bookmarks"
-              :key="bookmark.id"
-              class="bookmark-item"
-            >
-              <div class="bookmark-icon">🌐</div>
-              <span class="bookmark-title">{{ bookmark.title }}</span>
-              <button class="more-btn">
-                <MoreIcon />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+        </template>
+      </Tree>
     </div>
-
-    <!-- 添加按钮 -->
-    <button class="fab" title="添加新书签">
-      <PlusIcon />
-    </button>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { Button, Tree } from "tdesign-vue-next";
+import {
+  SearchIcon,
+  DownloadIcon,
+  UploadIcon,
+  FolderIcon,
+  StarIcon,
+  SettingIcon,
+} from "tdesign-icons-vue-next";
 
-// 图标组件
-const SearchIcon = {
-  template: `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="11" cy="11" r="8"></circle>
-      <path d="m21 21-4.35-4.35"></path>
-    </svg>
-  `,
+const router = useRouter();
+
+// 跳转到设置面板
+const goToSettings = () => {
+  router.push({
+    path: "/settings",
+    query: { module: "bookmark" },
+  });
 };
 
-const ImportIcon = {
-  template: `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-      <polyline points="7 10 12 15 17 10"></polyline>
-      <line x1="12" y1="15" x2="12" y2="3"></line>
-    </svg>
-  `,
+// 分类图标组件
+const DevIcon = { template: '<span class="category-icon">#</span>' };
+const StudyIcon = { template: '<span class="category-icon">#</span>' };
+const EntertainIcon = { template: '<span class="category-icon">#</span>' };
+const OtherIcon = { template: '<span class="category-icon">#</span>' };
+
+// Tree 组件的键值配置
+const treeKeys = {
+  value: "id",
+  label: "name",
+  children: "children",
 };
 
-const ExportIcon = {
-  template: `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-      <polyline points="17 8 12 3 7 8"></polyline>
-      <line x1="12" y1="3" x2="12" y2="15"></line>
-    </svg>
-  `,
-};
-
-const OrganizeIcon = {
-  template: `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <line x1="8" y1="6" x2="21" y2="6"></line>
-      <line x1="8" y1="12" x2="21" y2="12"></line>
-      <line x1="8" y1="18" x2="21" y2="18"></line>
-      <line x1="3" y1="6" x2="3.01" y2="6"></line>
-      <line x1="3" y1="12" x2="3.01" y2="12"></line>
-      <line x1="3" y1="18" x2="3.01" y2="18"></line>
-    </svg>
-  `,
-};
-
-const FolderIcon = {
-  template: `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M19.5 21a3 3 0 003-3v-4.5a3 3 0 00-3-3h-15a3 3 0 00-3 3V18a3 3 0 003 3h15zM1.5 10.146V6a3 3 0 013-3h5.379a2.25 2.25 0 011.59.659l2.122 2.121c.14.141.331.22.53.22H19.5a3 3 0 013 3v1.146A4.483 4.483 0 0019.5 9h-15a4.483 4.483 0 00-3 1.146z" />
-    </svg>
-  `,
-};
-
-const ChevronIcon = {
-  template: `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-      <path fill-rule="evenodd" d="M16.28 11.47a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 01-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 011.06-1.06l7.5 7.5z" clip-rule="evenodd" />
-    </svg>
-  `,
-};
-
-const PlusIcon = {
-  template: `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <line x1="12" y1="5" x2="12" y2="19"></line>
-      <line x1="5" y1="12" x2="19" y2="12"></line>
-    </svg>
-  `,
-};
-
-const MoreIcon = {
-  template: `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-    </svg>
-  `,
-};
-
-const DevIcon = { template: '<span style="font-size: 20px">💻</span>' };
-const StudyIcon = { template: '<span style="font-size: 20px">📚</span>' };
-const EntertainIcon = { template: '<span style="font-size: 20px">🎮</span>' };
-const OtherIcon = { template: '<span style="font-size: 20px">📌</span>' };
-
-// 模拟数据
-const categories = ref([
+// 模拟数据 - 转换为 Tree 组件格式
+const treeData = ref([
   {
-    id: 1,
-    name: "开发工具",
-    icon: DevIcon,
-    count: 12,
-    expanded: true,
-    bookmarks: [
-      { id: 101, title: "GitHub", url: "https://github.com" },
-      { id: 102, title: "Stack Overflow", url: "https://stackoverflow.com" },
-      { id: 103, title: "CodePen", url: "https://codepen.io" },
+    id: "root",
+    name: "所有书签",
+    icon: FolderIcon,
+    count: 28,
+    children: [
+      {
+        id: 1,
+        name: "开发工具",
+        icon: DevIcon,
+        count: 12,
+        children: [
+          {
+            id: 101,
+            name: "GitHub",
+            url: "https://github.com",
+            type: "bookmark",
+          },
+          {
+            id: 102,
+            name: "Stack Overflow",
+            url: "https://stackoverflow.com",
+            type: "bookmark",
+          },
+          {
+            id: 103,
+            name: "CodePen",
+            url: "https://codepen.io",
+            type: "bookmark",
+          },
+        ],
+      },
+      {
+        id: 2,
+        name: "学习资源",
+        icon: StudyIcon,
+        count: 8,
+        children: [
+          {
+            id: 201,
+            name: "MDN Web Docs",
+            url: "https://developer.mozilla.org",
+            type: "bookmark",
+          },
+          {
+            id: 202,
+            name: "W3Schools",
+            url: "https://www.w3schools.com",
+            type: "bookmark",
+          },
+        ],
+      },
+      {
+        id: 3,
+        name: "娱乐",
+        icon: EntertainIcon,
+        count: 5,
+        children: [
+          {
+            id: 301,
+            name: "YouTube",
+            url: "https://youtube.com",
+            type: "bookmark",
+          },
+          {
+            id: 302,
+            name: "Netflix",
+            url: "https://netflix.com",
+            type: "bookmark",
+          },
+        ],
+      },
+      {
+        id: 4,
+        name: "其他",
+        icon: OtherIcon,
+        count: 3,
+        children: [
+          {
+            id: 401,
+            name: "Gmail",
+            url: "https://mail.google.com",
+            type: "bookmark",
+          },
+        ],
+      },
     ],
-  },
-  {
-    id: 2,
-    name: "学习资源",
-    icon: StudyIcon,
-    count: 8,
-    expanded: false,
-    bookmarks: [
-      { id: 201, title: "MDN Web Docs", url: "https://developer.mozilla.org" },
-      { id: 202, title: "W3Schools", url: "https://www.w3schools.com" },
-    ],
-  },
-  {
-    id: 3,
-    name: "娱乐",
-    icon: EntertainIcon,
-    count: 5,
-    expanded: false,
-    bookmarks: [
-      { id: 301, title: "YouTube", url: "https://youtube.com" },
-      { id: 302, title: "Netflix", url: "https://netflix.com" },
-    ],
-  },
-  {
-    id: 4,
-    name: "其他",
-    icon: OtherIcon,
-    count: 3,
-    expanded: false,
-    bookmarks: [{ id: 401, title: "Gmail", url: "https://mail.google.com" }],
   },
 ]);
 
-const totalCount = ref(28);
+// Tree 事件处理
+const handleTreeClick = (context: any) => {
+  const { node } = context;
+  console.log("点击节点:", node);
 
-const toggleCategory = (id: number) => {
-  const category = categories.value.find((c) => c.id === id);
-  if (category) {
-    category.expanded = !category.expanded;
+  // 如果是书签，打开链接
+  if (node.data.type === "bookmark" && node.data.url) {
+    window.open(node.data.url, "_blank");
   }
+};
+
+const handleTreeExpand = (context: any) => {
+  const { node, expanded } = context;
+  console.log("展开/收起节点:", node.label, expanded);
 };
 </script>
 
@@ -228,7 +223,6 @@ const toggleCategory = (id: number) => {
 
 .page-header {
   padding: var(--spacing-lg);
-  border-bottom: 1px solid var(--color-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -239,6 +233,11 @@ const toggleCategory = (id: number) => {
   font-size: 20px;
   font-weight: 600;
   color: var(--color-text-primary);
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-sm);
 }
 
 .icon-btn {
@@ -268,90 +267,32 @@ const toggleCategory = (id: number) => {
 .action-bar {
   display: flex;
   gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-bottom: 1px solid var(--color-border);
+  padding: var(--spacing-sm) var(--spacing-lg);
   background: var(--color-bg-primary);
-}
-
-.action-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-primary);
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  cursor: pointer;
-  border-radius: var(--radius-medium);
-  transition: all var(--transition-fast);
-
-  svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  &:hover {
-    background: var(--color-bg-hover);
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-  }
 }
 
 .page-content {
   flex: 1;
   overflow-y: auto;
-  padding: var(--spacing-lg);
+  margin: var(--spacing-lg);
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
 }
 
-.bookmark-tree {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-}
-
-.tree-node {
-  &.root {
-    margin-bottom: var(--spacing-md);
-
-    .node-header {
-      font-weight: 600;
-      color: var(--color-text-primary);
-      cursor: default;
-
-      &:hover {
-        background: transparent;
-      }
-    }
-  }
-}
-
-.node-header {
+// Tree 组件自定义样式
+.tree-node-content {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-medium);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  user-select: none;
+  width: 100%;
+}
 
-  &:hover {
-    background: var(--color-bg-hover);
-  }
-
-  .chevron {
-    width: 16px;
-    height: 16px;
-    color: var(--color-text-tertiary);
-    transition: transform var(--transition-fast);
-  }
-
-  &.expanded .chevron {
-    transform: rotate(90deg);
-  }
+.tree-node-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 
   svg {
     width: 20px;
@@ -360,31 +301,33 @@ const toggleCategory = (id: number) => {
   }
 }
 
-.node-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.node-title {
+.tree-node-title {
   flex: 1;
   font-size: 14px;
   color: var(--color-text-primary);
 }
 
-.node-count {
+.tree-node-count {
   font-size: 12px;
   color: var(--color-text-tertiary);
+  margin-left: var(--spacing-xs);
 }
 
-.node-children {
-  padding-left: var(--spacing-xl);
+// 分类图标样式
+.category-icon {
+  width: 20px;
+  height: 20px;
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-xs);
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-small);
 }
 
+// 书签项样式
 .bookmark-item {
   display: flex;
   align-items: center;

@@ -5,9 +5,14 @@ import { isWebMode, devLog } from '@/utils/env'
 import { injectMockChrome } from '@/services/chrome/mock'
 import { useTheme } from './composables/useTheme'
 
+// 导入 TDesign
+import TDesign from 'tdesign-vue-next'
+import 'tdesign-vue-next/es/style/index.css'
+
 // 导入全局样式
 import './styles/variables.scss'
 import './styles/layout.scss'
+import './styles/tdesign-theme.scss'
 import './style.scss'
 
 // Web 开发模式：注入 Mock Chrome API
@@ -20,6 +25,21 @@ if (isWebMode) {
 }
 
 const app = createApp(App)
+
+// 配置 TDesign 主题
+app.use(TDesign, {
+  // 使用自定义主题配置
+  theme: {
+    // 主色调
+    brandColor: 'var(--color-primary)',
+    // 成功色
+    successColor: 'var(--color-success)',
+    // 警告色
+    warningColor: 'var(--color-warning)',
+    // 错误色
+    errorColor: 'var(--color-error)',
+  }
+})
 
 app.use(router)
 

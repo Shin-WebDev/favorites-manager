@@ -10,14 +10,18 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@vueuse/core": "^10.11.0",
+    "pinia": "^3.0.3",
+    "tdesign-icons-vue-next": "^0.4.1",
+    "tdesign-vue-next": "^1.17.0",
     "vue": "^3.4.37",
-    "@vueuse/core": "^10.11.0"
+    "vue-router": "^4.5.1"
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^2.0.0-beta.32",
-    "@vitejs/plugin-vue": "^5.1.2",
     "@types/chrome": "^0.0.270",
     "@types/node": "^22.0.0",
+    "@vitejs/plugin-vue": "^5.1.2",
     "sass": "^1.77.8",
     "typescript": "^5.5.4",
     "vite": "^5.4.1",

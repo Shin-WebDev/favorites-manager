@@ -7,7 +7,7 @@
         <button class="icon-btn" title="搜索">
           <SearchIcon />
         </button>
-        <button class="icon-btn" title="设置">
+        <button class="icon-btn" title="设置" @click="goToSettings">
           <SettingIcon />
         </button>
       </div>
@@ -211,6 +211,7 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from "vue-router";
 import {
   SearchIcon,
   SettingIcon,
@@ -223,6 +224,16 @@ import {
   LightbulbIcon,
   ThunderIcon,
 } from "tdesign-icons-vue-next";
+
+const router = useRouter();
+
+// 跳转到设置面板
+const goToSettings = () => {
+  router.push({
+    path: "/settings",
+    query: { module: "home" },
+  });
+};
 </script>
 
 <style scoped lang="scss">

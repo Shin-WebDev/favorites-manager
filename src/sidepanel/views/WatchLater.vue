@@ -3,9 +3,14 @@
     <!-- 顶部栏 -->
     <header class="page-header">
       <h1 class="page-title">稍后再看</h1>
-      <button class="icon-btn" title="搜索">
-        <SearchIcon />
-      </button>
+      <div class="header-actions">
+        <button class="icon-btn" title="搜索">
+          <SearchIcon />
+        </button>
+        <button class="icon-btn" title="设置" @click="goToSettings">
+          <SettingIcon />
+        </button>
+      </div>
     </header>
 
     <!-- 筛选标签 -->
@@ -64,6 +69,10 @@
 
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import { useRouter } from "vue-router";
+import { SettingIcon } from "tdesign-icons-vue-next";
+
+const router = useRouter();
 
 // 图标组件
 const SearchIcon = {
@@ -154,6 +163,14 @@ const getProgressClass = (progress: number) => {
   if (progress === 100) return "completed";
   return "reading";
 };
+
+// 跳转到设置面板
+const goToSettings = () => {
+  router.push({
+    path: "/settings",
+    query: { module: "watchlater" },
+  });
+};
 </script>
 
 <style scoped lang="scss">
@@ -171,6 +188,11 @@ const getProgressClass = (progress: number) => {
   justify-content: space-between;
   align-items: center;
   background: var(--color-bg-primary);
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-sm);
 }
 
 .page-title {

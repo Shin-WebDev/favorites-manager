@@ -1,0 +1,84 @@
+// TDesign 主题定制
+// 基于官方文档：https://tdesign.tencent.com/vue-next/dark-mode
+
+// 全局 TDesign 变量覆盖
+:root {
+  // 品牌色
+  --td-brand-color: var(--color-primary);
+  --td-brand-color-hover: var(--color-primary-hover);
+  --td-brand-color-active: var(--color-primary-active);
+
+  // 背景色
+  --td-bg-color-page: var(--color-bg-primary);
+  --td-bg-color-container: var(--color-bg-secondary);
+  --td-bg-color-container-hover: var(--color-bg-hover);
+  --td-bg-color-container-active: var(--color-bg-active);
+
+  // 文字颜色
+  --td-text-color-primary: var(--color-text-primary);
+  --td-text-color-secondary: var(--color-text-secondary);
+  --td-text-color-placeholder: var(--color-text-tertiary);
+  --td-text-color-disabled: var(--color-text-disabled);
+
+  // 边框颜色
+  --td-border-color: var(--color-border);
+  --td-border-color-hover: var(--color-border-hover);
+
+  // 圆角
+  --td-radius-small: var(--radius-small);
+  --td-radius-medium: var(--radius-medium);
+  --td-radius-large: var(--radius-large);
+
+  // 功能色
+  --td-success-color: var(--color-success);
+  --td-warning-color: var(--color-warning);
+  --td-error-color: var(--color-error);
+
+  // 按钮特定变量
+  --td-button-default-bg-color: var(--color-bg-primary);
+  --td-button-default-hover-bg-color: var(--color-bg-hover);
+  --td-button-default-active-bg-color: var(--color-bg-active);
+  --td-button-default-color: var(--color-text-primary);
+  --td-button-default-hover-color: var(--color-text-primary);
+  --td-button-default-active-color: var(--color-text-primary);
+  --td-button-default-border-color: var(--color-border);
+  --td-button-default-hover-border-color: var(--color-border-hover);
+}
+
+// 暗夜模式变量覆盖
+[data-theme="dark"],
+[theme-mode="dark"] {
+  // 品牌色在暗夜模式下的调整
+  --td-brand-color: var(--color-primary);
+  --td-brand-color-hover: var(--color-primary-hover);
+  --td-brand-color-active: var(--color-primary-active);
+
+  // 背景色
+  --td-bg-color-page: var(--color-bg-primary);
+  --td-bg-color-container: var(--color-bg-secondary);
+  --td-bg-color-container-hover: var(--color-bg-hover);
+  --td-bg-color-container-active: var(--color-bg-active);
+
+  // 文字颜色
+  --td-text-color-primary: var(--color-text-primary);
+  --td-text-color-secondary: var(--color-text-secondary);
+  --td-text-color-placeholder: var(--color-text-tertiary);
+  --td-text-color-disabled: var(--color-text-disabled);
+
+  // 边框颜色
+  --td-border-color: var(--color-border);
+  --td-border-color-hover: var(--color-border-hover);
+
+  // 按钮在暗夜模式下的特定变量
+  --td-button-default-bg-color: var(--color-bg-hover);
+  --td-button-default-hover-bg-color: var(--color-bg-active);
+  --td-button-default-active-bg-color: var(--color-bg-active);
+  --td-button-default-color: #ffffff;
+  --td-button-default-hover-color: #ffffff;
+  --td-button-default-active-color: #ffffff;
+  --td-button-default-border-color: var(--color-border);
+  --td-button-default-hover-border-color: var(--color-border-hover);
+}
+
+// TDesign 组件会自动使用上面的全局变量
+// 无需额外的自定义样式类

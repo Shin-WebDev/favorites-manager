@@ -15,12 +15,16 @@
     <!-- 底部功能区 -->
     <div class="nav-bottom">
       <!-- 主题切换 -->
-      <div class="nav-item" :title="themeTitle" @click="toggleTheme">
+      <div
+        class="nav-item sub-nav-item"
+        :title="themeTitle"
+        @click="toggleTheme"
+      >
         <component :is="themeIcon" class="nav-icon" />
       </div>
 
       <!-- 用户头像 -->
-      <div class="nav-item avatar-item" title="个人中心">
+      <div class="nav-item avatar-item sub-nav-item" title="个人中心">
         <UserIcon class="nav-icon" />
       </div>
     </div>
@@ -38,6 +42,7 @@ import {
   DesktopIcon,
   SunnyIcon,
   MoonIcon,
+  SettingIcon,
 } from "tdesign-icons-vue-next";
 import { useTheme } from "../../composables/useTheme";
 
@@ -60,6 +65,11 @@ const navItems = [
     path: "/bookmarks",
     title: "书签管理",
     icon: BookmarkIcon,
+  },
+  {
+    path: "/settings",
+    title: "设置",
+    icon: SettingIcon,
   },
 ];
 
@@ -121,7 +131,8 @@ const themeTitle = computed(() => {
 .nav-bottom {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  align-items: center;
+  gap: var(--spacing-md);
   width: 100%;
   padding-top: var(--spacing-md);
   border-top: 1px solid var(--color-border);
@@ -163,11 +174,12 @@ const themeTitle = computed(() => {
 
   &.avatar-item {
     margin-top: var(--spacing-xs);
-
-    :deep(.nav-icon) {
-      color: var(--color-primary);
-    }
   }
+}
+
+.sub-nav-item {
+  width: 20px;
+  height: 20px;
 }
 
 // 确保图标在暗夜模式下正确显示

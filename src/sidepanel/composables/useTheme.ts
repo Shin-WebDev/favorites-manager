@@ -29,8 +29,10 @@ export function useTheme() {
 
     if (actualTheme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark')
+      document.documentElement.setAttribute('theme-mode', 'dark')
     } else {
       document.documentElement.removeAttribute('data-theme')
+      document.documentElement.setAttribute('theme-mode', 'light')
     }
   }
 

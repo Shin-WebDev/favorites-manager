@@ -27,6 +27,15 @@ const routes: RouteRecordRaw[] = [
       title: '书签管理',
       icon: 'bookmark'
     }
+  },
+  {
+    path: '/settings',
+    name: 'settings',
+    component: () => import('../views/Settings.vue'),
+    meta: {
+      title: '设置',
+      icon: 'setting'
+    }
   }
 ]
 
