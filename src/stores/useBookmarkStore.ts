@@ -384,5 +384,27 @@ export const useBookmarkStore = defineStore('bookmark', {
         return []
       }
     },
+
+    /**
+     * 保存所有书签（批量更新）
+     */
+    async saveAllBookmarks(bookmarks: BookmarkItem[]) {
+      try {
+        // 更新响应式状态
+        this.customBookmarks = bookmarks
+        this.processedBookmarks = bookmarks
+        this.rawBookmarks = bookmarks
+
+        // 保存到本地存储
+        await storageService.set({
+          'custom_bookmarks': [...bookmarks]
+        })
+
+        this.updateCategories()
+      } catch (error) {
+        console.error('保存书签失败:', error)
+        throw error
+      }
+    },
   },
 })
