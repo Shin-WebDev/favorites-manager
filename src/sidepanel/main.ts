@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
+import { pinia } from '@/stores'
 import { isWebMode, devLog } from '@/utils/env'
 import { injectMockChrome } from '@/services/chrome/mock'
 import { useTheme } from './hooks/useTheme'
@@ -40,6 +41,9 @@ app.use(TDesign, {
     errorColor: 'var(--color-error)',
   }
 })
+
+// 安装 Pinia
+app.use(pinia)
 
 app.use(router)
 

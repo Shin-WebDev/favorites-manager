@@ -16,11 +16,28 @@ export interface BaseItem {
 export interface BookmarkItem extends BaseItem {
   parentId?: string
   children?: BookmarkItem[]
-  tags?: string[]
+  tags: string[] // 标签数组，如 ["#开发/前端", "#Vue", "#待读"]
+  notes?: string // 备注信息
   category?: string
-  isPinned?: boolean
+  isPinned?: boolean // 书签是否置顶
   visitCount?: number
   lastVisited?: number
+}
+
+// 标签类型
+export interface TagItem {
+  id: string
+  name: string // 标签名称，如 "#开发/前端"
+  fullPath: string // 完整路径，如 "#开发/前端"
+  displayName: string // 显示名称，如 "前端"
+  parentPath?: string // 父标签路径，如 "#开发"
+  level: number // 层级，0为根标签
+  isPinned: boolean // 是否置顶
+  count: number // 书签数量
+  color?: string // 标签颜色
+  icon?: string // 标签图标
+  createdAt: number
+  updatedAt: number
 }
 
 // 稍后再看项目

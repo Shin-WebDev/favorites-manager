@@ -4,8 +4,7 @@
  */
 
 import { defineStore } from 'pinia'
-import { bookmarkService } from '@/services/chrome'
-import { storage } from './storage'
+import { bookmarkService, storageService } from '@/services/chrome'
 import type { BookmarkItem } from './types'
 
 export const useBookmarkStore = defineStore('bookmark', {
@@ -15,6 +14,9 @@ export const useBookmarkStore = defineStore('bookmark', {
 
     // 处理后的书签数据
     processedBookmarks: [] as BookmarkItem[],
+
+    // 自定义书签数据（独立存储）
+    customBookmarks: [] as BookmarkItem[],
 
     // 分类数据
     categories: [] as { name: string; count: number; icon: string }[],
@@ -29,7 +31,7 @@ export const useBookmarkStore = defineStore('bookmark', {
   }),
 
   getters: {
-    // 获取所有书签（扁平化）
+    // 获取所有书签（扁平化）- 优先使用自定义书签
     allBookmarks: (state) => {
       const flatten = (bookmarks: BookmarkItem[]): BookmarkItem[] => {
         return bookmarks.reduce((acc, bookmark) => {
@@ -40,7 +42,8 @@ export const useBookmarkStore = defineStore('bookmark', {
           return acc
         }, [] as BookmarkItem[])
       }
-      return flatten(state.processedBookmarks)
+      // 优先返回自定义书签
+      return flatten(state.customBookmarks.length > 0 ? state.customBookmarks : state.processedBookmarks)
     },
 
     // 获取置顶书签
@@ -76,7 +79,7 @@ export const useBookmarkStore = defineStore('bookmark', {
       this.isLoading = true
       try {
         const bookmarks = await bookmarkService.getAll()
-        this.rawBookmarks = this.processBookmarkTree(bookmarks[0]?.children || [])
+        this.rawBookmarks = await this.processBookmarkTree(bookmarks[0]?.children || [])
         this.processedBookmarks = this.rawBookmarks
         this.lastSyncTime = Date.now()
 
@@ -93,51 +96,53 @@ export const useBookmarkStore = defineStore('bookmark', {
     /**
      * 处理书签树结构
      */
-    processBookmarkTree(bookmarks: any[]): BookmarkItem[] {
-      return bookmarks.map(bookmark => ({
-        id: bookmark.id,
-        title: bookmark.title,
-        url: bookmark.url || '',
-        favicon: this.getFaviconUrl(bookmark.url),
-        parentId: bookmark.parentId,
-        children: bookmark.children ? this.processBookmarkTree(bookmark.children) : undefined,
-        tags: this.extractTags(bookmark.title, bookmark.url),
-        category: this.categorizeBookmark(bookmark.title, bookmark.url),
-        isPinned: false,
-        visitCount: 0,
-        lastVisited: 0,
-        createdAt: bookmark.dateAdded || Date.now(),
-        updatedAt: Date.now(),
-      }))
+    async processBookmarkTree(bookmarks: any[]): Promise<BookmarkItem[]> {
+      const processed = await Promise.all(
+        bookmarks.map(async (bookmark) => {
+          // 从本地存储读取标签和备注
+          const metaKey = `bookmark_meta_${bookmark.id}`
+          const result = await storageService.get(metaKey)
+          const meta = result[metaKey]
+
+          return {
+            id: bookmark.id,
+            title: bookmark.title,
+            url: bookmark.url || '',
+            favicon: this.getFaviconUrl(bookmark.url),
+            parentId: bookmark.parentId,
+            children: bookmark.children ? await this.processBookmarkTree(bookmark.children) : undefined,
+            tags: meta?.tags || [], // 从本地存储获取用户自定义标签
+            notes: meta?.notes || '', // 从本地存储获取备注
+            category: this.categorizeBookmark(bookmark.title, bookmark.url || ''),
+            isPinned: false,
+            visitCount: 0,
+            lastVisited: 0,
+            createdAt: bookmark.dateAdded || Date.now(),
+            updatedAt: meta?.updatedAt || Date.now(),
+          }
+        })
+      )
+
+      return processed
     },
 
     /**
-     * 提取标签
+     * 提取标签（暂时保留方法，后续接入 AI 接口使用）
+     * 目前只返回空数组，标签由用户手动添加
      */
-    extractTags(title: string, url: string): string[] {
-      const tags: string[] = []
-
-      // 基于URL的标签
-      if (url.includes('github.com')) tags.push('开发工具')
-      if (url.includes('stackoverflow.com')) tags.push('问答')
-      if (url.includes('youtube.com')) tags.push('视频')
-      if (url.includes('medium.com')) tags.push('文章')
-
-      // 基于标题的标签
-      const titleLower = title.toLowerCase()
-      if (titleLower.includes('tutorial')) tags.push('教程')
-      if (titleLower.includes('documentation')) tags.push('文档')
-      if (titleLower.includes('api')) tags.push('API')
-
-      return [...new Set(tags)]
+    extractTags(_title: string, _url: string): string[] {
+      // TODO: 接入 AI 接口自动生成标签
+      return []
     },
 
     /**
      * 分类书签
      */
     categorizeBookmark(title: string, url: string): string {
-      const titleLower = title.toLowerCase()
-      const urlLower = url.toLowerCase()
+      if (!url) return '其他' // 如果没有URL（文件夹），返回其他
+
+      const titleLower = title ? title.toLowerCase() : ''
+      const urlLower = url ? url.toLowerCase() : ''
 
       // 开发工具
       if (urlLower.includes('github.com') ||
@@ -235,7 +240,7 @@ export const useBookmarkStore = defineStore('bookmark', {
 
       try {
         const results = await bookmarkService.search(query)
-        this.searchResults = this.processBookmarkTree(results)
+        this.searchResults = await this.processBookmarkTree(results)
       } catch (error) {
         console.error('搜索书签失败:', error)
         this.searchResults = []
@@ -276,14 +281,29 @@ export const useBookmarkStore = defineStore('bookmark', {
      */
     async addBookmark(bookmark: Partial<BookmarkItem>) {
       try {
+        // 创建书签到浏览器
         const newBookmark = await bookmarkService.create({
           title: bookmark.title!,
           url: bookmark.url!,
           parentId: bookmark.parentId,
         })
 
+        // 保存标签和备注到本地存储
+        if (bookmark.tags || bookmark.notes) {
+          const metaKey = `bookmark_meta_${newBookmark.id}`
+          await storageService.set({
+            [metaKey]: {
+              tags: bookmark.tags || [],
+              notes: bookmark.notes || '',
+              updatedAt: Date.now(),
+            }
+          })
+        }
+
         // 重新导入书签以获取最新数据
         await this.importBookmarks()
+
+        return newBookmark
       } catch (error) {
         console.error('添加书签失败:', error)
         throw error
@@ -311,6 +331,58 @@ export const useBookmarkStore = defineStore('bookmark', {
     clearSearch() {
       this.searchQuery = ''
       this.searchResults = []
+    },
+
+    /**
+     * 保存自定义书签（不创建浏览器书签）
+     */
+    async saveCustomBookmark(bookmark: BookmarkItem) {
+      try {
+        // 直接添加到当前状态（不重新加载）
+        this.customBookmarks.push(bookmark)
+
+        // 保存到本地存储
+        await storageService.set({
+          'custom_bookmarks': [...this.customBookmarks] // 创建副本保存
+        })
+
+        // 同时更新 processedBookmarks 以兼容旧逻辑
+        this.processedBookmarks = [...this.customBookmarks]
+        this.updateCategories()
+      } catch (error) {
+        console.error('保存自定义书签失败:', error)
+        throw error
+      }
+    },
+
+    /**
+     * 加载自定义书签
+     */
+    async loadCustomBookmarks(): Promise<BookmarkItem[]> {
+      try {
+        const result = await storageService.get('custom_bookmarks')
+        let bookmarks = result['custom_bookmarks'] || []
+
+        // 修复：确保 tags 是数组而不是对象
+        bookmarks = bookmarks.map((bookmark: any) => {
+          // 如果 tags 是对象（从 Storage 读取时可能变成对象），转换为数组
+          if (bookmark.tags && !Array.isArray(bookmark.tags)) {
+            bookmark.tags = Object.values(bookmark.tags)
+          }
+          return bookmark
+        })
+
+        // 更新响应式状态
+        this.customBookmarks = bookmarks
+        this.processedBookmarks = bookmarks
+        this.rawBookmarks = bookmarks
+        this.updateCategories()
+
+        return bookmarks
+      } catch (error) {
+        console.error('加载自定义书签失败:', error)
+        return []
+      }
     },
   },
 })
