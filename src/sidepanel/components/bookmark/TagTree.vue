@@ -51,8 +51,8 @@
       </div>
     </template>
     <template #operations="{ node }">
-      <Dropdown :min-column-width="120" trigger="click" @click.stop>
-        <button class="more-btn" @click.stop>
+      <Dropdown :min-column-width="120" trigger="click">
+        <button class="more-btn" @click="handleMoreClick">
           <MoreIcon />
         </button>
         <template #dropdown>
@@ -169,6 +169,10 @@ const handleFaviconError = (e: Event) => {
 };
 
 // 操作事件处理
+const handleMoreClick = (event: Event) => {
+  event.stopPropagation();
+};
+
 const handleTogglePin = (node: any) => {
   emit("toggle-pin", node);
 };
@@ -187,17 +191,6 @@ const handleDelete = (node: any) => {
 </script>
 
 <style scoped lang="scss">
-// Tree 组件自定义样式
-:deep(.t-tree) {
-  .t-tree__item {
-    &:hover {
-      .more-btn {
-        opacity: 1;
-      }
-    }
-  }
-}
-
 // 覆盖 TDesign 默认的文件夹图标
 :deep(.t-tree_icon.t-folder-icon) {
   &::before,
@@ -330,7 +323,6 @@ const handleDelete = (node: any) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
   transition: all var(--transition-fast);
   flex-shrink: 0;
 

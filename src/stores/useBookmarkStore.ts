@@ -406,5 +406,151 @@ export const useBookmarkStore = defineStore('bookmark', {
         throw error
       }
     },
+
+    /**
+     * 自动同步浏览器书签到自定义书签
+     * 将 Chrome 书签的文件夹结构转换为标签格式
+     */
+    async autoSyncBookmarks() {
+      try {
+        console.log('🔄 开始自动同步浏览器书签...')
+
+        // 获取 Chrome 书签树
+        const bookmarkTree = await bookmarkService.getAll()
+        console.log('📊 获取到的书签树:', bookmarkTree)
+
+        const rootNode = bookmarkTree[0]
+        console.log('📊 根节点:', rootNode)
+
+        if (!rootNode || !rootNode.children) {
+          console.log('📁 没有找到书签数据')
+          return
+        }
+
+        console.log('📊 根节点子节点数量:', rootNode.children.length)
+        console.log('📊 根节点子节点:', rootNode.children)
+
+        // 解析书签树并转换为自定义书签
+        const syncedBookmarks: BookmarkItem[] = []
+        await this.parseBookmarkTree(rootNode.children, [], syncedBookmarks)
+
+        console.log(`✅ 同步完成，共处理 ${syncedBookmarks.length} 个书签`)
+        console.log('📊 同步的书签:', syncedBookmarks)
+
+        // 获取现有的自定义书签
+        const existingBookmarks = await this.loadCustomBookmarks()
+
+        // 合并书签（避免重复）
+        const mergedBookmarks = this.mergeBookmarks(existingBookmarks, syncedBookmarks)
+
+        // 保存合并后的书签
+        await this.saveAllBookmarks(mergedBookmarks)
+
+        this.lastSyncTime = Date.now()
+
+        return {
+          synced: syncedBookmarks.length,
+          total: mergedBookmarks.length
+        }
+      } catch (error) {
+        console.error('❌ 自动同步书签失败:', error)
+        throw error
+      }
+    },
+
+    /**
+     * 解析书签树结构，将文件夹路径转换为标签
+     */
+    async parseBookmarkTree(
+      nodes: any[],
+      parentPath: string[],
+      result: BookmarkItem[]
+    ) {
+      console.log('🔍 解析节点:', nodes.length, '个节点, 父路径:', parentPath)
+
+      for (const node of nodes) {
+        console.log('🔍 处理节点:', node.title, '类型:', node.url ? '书签' : '文件夹')
+
+        // 暂时不过滤系统文件夹，让用户可以手动删除
+        // if (this.isSystemFolder(node.title)) {
+        //   console.log('🚫 跳过系统文件夹:', node.title)
+        //   continue
+        // }
+
+        if (node.url) {
+          // 这是一个书签链接
+          const tags = parentPath.length > 0 ? [`#${parentPath.join('/')}`] : []
+
+          const bookmark: BookmarkItem = {
+            id: `chrome_${node.id}`,
+            title: node.title,
+            url: node.url,
+            tags: tags,
+            notes: '',
+            favicon: this.getFaviconUrl(node.url),
+            category: this.categorizeBookmark(node.title, node.url),
+            isPinned: false,
+            visitCount: 0,
+            lastVisited: 0,
+            createdAt: node.dateAdded || Date.now(),
+            updatedAt: Date.now(),
+          }
+
+          console.log('✅ 添加书签:', bookmark.title, '标签:', bookmark.tags)
+          result.push(bookmark)
+        } else if (node.children) {
+          // 这是一个文件夹，递归处理
+          console.log('📁 进入文件夹:', node.title, '子节点数:', node.children.length)
+          const currentPath = [...parentPath, node.title]
+          await this.parseBookmarkTree(node.children, currentPath, result)
+        }
+      }
+    },
+
+    /**
+     * 判断是否为系统文件夹（需要过滤掉的）
+     */
+    isSystemFolder(folderName: string): boolean {
+      const systemFolders = [
+        '书签栏',
+        'Bookmarks Bar',
+        'Bookmark Bar',
+        '其他书签',
+        'Other Bookmarks',
+        '移动设备书签',
+        'Mobile Bookmarks',
+        '书签管理器',
+        'Bookmark Manager'
+      ]
+
+      return systemFolders.some(systemName =>
+        folderName === systemName ||
+        folderName.includes(systemName) ||
+        systemName.includes(folderName)
+      )
+    },
+
+    /**
+     * 合并书签，避免重复
+     */
+    mergeBookmarks(existing: BookmarkItem[], synced: BookmarkItem[]): BookmarkItem[] {
+      const existingMap = new Map<string, BookmarkItem>()
+
+      // 建立现有书签的映射（按 URL 去重）
+      existing.forEach(bookmark => {
+        if (bookmark.url) {
+          existingMap.set(bookmark.url, bookmark)
+        }
+      })
+
+      // 合并同步的书签
+      synced.forEach(bookmark => {
+        if (bookmark.url && !existingMap.has(bookmark.url)) {
+          existingMap.set(bookmark.url, bookmark)
+        }
+      })
+
+      return Array.from(existingMap.values())
+    },
   },
 })

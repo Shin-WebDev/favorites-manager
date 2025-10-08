@@ -12,8 +12,8 @@
 
     <!-- 模块内容 -->
     <div v-show="!isCollapsed" class="module-content">
-      <!-- 自动导入浏览器书签 -->
-      <div class="setting-item">
+      <!-- 自动导入浏览器书签 - 暂时禁用 -->
+      <!-- <div class="setting-item">
         <div class="setting-label">
           <span>自动导入浏览器书签</span>
           <span class="setting-desc">自动同步浏览器原生书签到插件中</span>
@@ -26,21 +26,12 @@
         </div>
       </div>
 
-      <!-- 导入频率 -->
       <div v-if="settings.autoImport" class="setting-item">
         <div class="setting-label">
-          <span>导入频率</span>
+          <span>同步说明</span>
+          <span class="setting-desc">每次启动插件时自动同步浏览器书签</span>
         </div>
-        <div class="setting-control">
-          <Select
-            v-model="settings.importFrequency"
-            :options="importFrequencyOptions"
-            placeholder="选择导入频率"
-            size="small"
-            @change="handleImportFrequencyChange"
-          />
-        </div>
-      </div>
+      </div> -->
 
       <!-- 手动导入按钮 -->
       <div class="setting-item">
@@ -121,7 +112,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from "vue";
 import { ChevronRightIcon } from "tdesign-icons-vue-next";
-import { Switch, Select, Button, MessagePlugin } from "tdesign-vue-next";
+import { Button, MessagePlugin } from "tdesign-vue-next";
 
 // 折叠状态
 const isCollapsed = ref(false);
@@ -130,11 +121,10 @@ const isCollapsed = ref(false);
 const isImporting = ref(false);
 const isExporting = ref(false);
 
-// 设置数据
-const settings = reactive({
-  autoImport: true,
-  importFrequency: "startup",
-});
+// 设置数据 - 自动导入功能暂时禁用
+// const settings = reactive({
+//   autoImport: true, // 暂时注释掉自动导入
+// });
 
 // 书签统计
 const bookmarkStats = reactive({
@@ -143,13 +133,7 @@ const bookmarkStats = reactive({
   links: 0,
 });
 
-// 导入频率选项
-const importFrequencyOptions = [
-  { label: "每次启动", value: "startup" },
-  { label: "每天", value: "daily" },
-  { label: "每周", value: "weekly" },
-  { label: "手动", value: "manual" },
-];
+// 移除导入频率选项，固定为启动时同步
 
 // 切换折叠状态
 const toggleCollapse = () => {
@@ -160,43 +144,41 @@ const toggleCollapse = () => {
   );
 };
 
-// 处理自动导入变更
-const handleAutoImportChange = (value: any) => {
-  settings.autoImport = value;
-  saveBookmarkSettings();
+// 处理自动导入变更 - 暂时禁用
+// const handleAutoImportChange = (value: any) => {
+//   settings.autoImport = value;
+//   saveBookmarkSettings();
 
-  if (value) {
-    MessagePlugin.success("已启用自动导入书签");
-  } else {
-    MessagePlugin.info("已禁用自动导入书签");
-  }
-};
+//   if (value) {
+//     MessagePlugin.success("已启用自动导入书签");
+//   } else {
+//     MessagePlugin.info("已禁用自动导入书签");
+//   }
+// };
 
-// 处理导入频率变更
-const handleImportFrequencyChange = (value: any) => {
-  settings.importFrequency = value;
-  saveBookmarkSettings();
-  MessagePlugin.success(`导入频率已设置为：${getFrequencyLabel(value)}`);
-};
-
-// 获取频率标签
-const getFrequencyLabel = (value: string) => {
-  const option = importFrequencyOptions.find((opt) => opt.value === value);
-  return option ? option.label : value;
-};
+// 移除导入频率相关方法
 
 // 处理手动导入
 const handleManualImport = async () => {
   isImporting.value = true;
 
   try {
-    // TODO: 实现实际的书签导入逻辑
-    await new Promise((resolve) => setTimeout(resolve, 2000)); // 模拟导入过程
+    // 使用新的自动同步逻辑
+    const { useBookmarkStore } = await import("@/stores/useBookmarkStore");
+    const bookmarkStore = useBookmarkStore();
 
-    // 更新统计信息
-    updateBookmarkStats();
+    const result = await bookmarkStore.autoSyncBookmarks();
 
-    MessagePlugin.success("书签导入成功");
+    if (result) {
+      // 更新统计信息
+      updateBookmarkStats();
+
+      MessagePlugin.success(
+        `书签导入成功！新增 ${result.synced} 个书签，总计 ${result.total} 个书签`
+      );
+    } else {
+      MessagePlugin.info("没有找到新的书签需要导入");
+    }
   } catch (error) {
     MessagePlugin.error("书签导入失败");
     console.error("Import error:", error);
@@ -229,25 +211,49 @@ const handleCleanup = () => {
 };
 
 // 更新书签统计
-const updateBookmarkStats = () => {
-  // TODO: 从实际数据源获取统计信息
-  bookmarkStats.total = 156;
-  bookmarkStats.folders = 12;
-  bookmarkStats.links = 144;
-};
+const updateBookmarkStats = async () => {
+  try {
+    const { useBookmarkStore } = await import("@/stores/useBookmarkStore");
+    const bookmarkStore = useBookmarkStore();
 
-// 保存书签设置
-const saveBookmarkSettings = () => {
-  localStorage.setItem("bookmark-settings", JSON.stringify(settings));
-};
+    // 获取所有书签
+    const allBookmarks = bookmarkStore.allBookmarks;
 
-// 加载书签设置
-const loadBookmarkSettings = () => {
-  const saved = localStorage.getItem("bookmark-settings");
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    Object.assign(settings, parsed);
+    // 统计标签数量（文件夹）
+    const tagSet = new Set<string>();
+    allBookmarks.forEach((bookmark) => {
+      if (bookmark.tags && Array.isArray(bookmark.tags)) {
+        bookmark.tags.forEach((tag) => {
+          tagSet.add(tag);
+        });
+      }
+    });
+
+    // 更新统计信息
+    bookmarkStats.total = allBookmarks.length;
+    bookmarkStats.folders = tagSet.size;
+    bookmarkStats.links = allBookmarks.length;
+  } catch (error) {
+    console.error("更新书签统计失败:", error);
+    // 使用默认值
+    bookmarkStats.total = 0;
+    bookmarkStats.folders = 0;
+    bookmarkStats.links = 0;
   }
+};
+
+// 保存书签设置 - 暂时禁用
+// const saveBookmarkSettings = () => {
+//   localStorage.setItem("bookmark-settings", JSON.stringify(settings));
+// };
+
+// 加载书签设置 - 暂时禁用自动导入相关设置
+const loadBookmarkSettings = () => {
+  // const saved = localStorage.getItem("bookmark-settings");
+  // if (saved) {
+  //   const parsed = JSON.parse(saved);
+  //   Object.assign(settings, parsed);
+  // }
 
   // 加载折叠状态
   const collapsed = localStorage.getItem("settings-bookmark-collapsed");
@@ -263,9 +269,9 @@ defineExpose({
   },
 });
 
-onMounted(() => {
+onMounted(async () => {
   loadBookmarkSettings();
-  updateBookmarkStats();
+  await updateBookmarkStats();
 });
 </script>
 

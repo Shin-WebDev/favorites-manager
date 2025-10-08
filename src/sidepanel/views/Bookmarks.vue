@@ -262,6 +262,28 @@ const TagIcon = {
 
 // 使用导入的 TagTree 类型
 
+// 判断是否为系统标签（需要过滤掉的）
+const isSystemTag = (tagName: string): boolean => {
+  const systemTags = [
+    "书签栏",
+    "Bookmarks Bar",
+    "Bookmark Bar",
+    "其他书签",
+    "Other Bookmarks",
+    "移动设备书签",
+    "Mobile Bookmarks",
+    "书签管理器",
+    "Bookmark Manager",
+  ];
+
+  return systemTags.some(
+    (systemName) =>
+      tagName === systemName ||
+      tagName.includes(systemName) ||
+      systemName.includes(tagName)
+  );
+};
+
 // 从所有书签中提取标签并构建树结构
 const buildTagTree = (bookmarks: BookmarkItem[]): TagTreeType[] => {
   const tagMap = new Map<string, TagTreeType>();
@@ -275,6 +297,11 @@ const buildTagTree = (bookmarks: BookmarkItem[]): TagTreeType[] => {
       bookmark.tags.length > 0
     ) {
       bookmark.tags.forEach((tag) => {
+        // 暂时不过滤系统标签，以便用户可以手动删除
+        // if (isSystemTag(tag)) {
+        //   return;
+        // }
+
         // 解析标签层级，如 "#开发/前端" -> ["#开发", "#开发/前端"]
         const parts = tag.split("/");
         let currentPath = "";
@@ -284,6 +311,18 @@ const buildTagTree = (bookmarks: BookmarkItem[]): TagTreeType[] => {
           const normalizedTag = currentPath.startsWith("#")
             ? currentPath
             : "#" + currentPath;
+
+          // 暂时不过滤系统标签的各个层级，以便用户可以手动删除
+          // const displayName =
+          //   partIndex === 0
+          //     ? part.startsWith("#")
+          //       ? part.substring(1)
+          //       : part
+          //     : part;
+
+          // if (isSystemTag(displayName)) {
+          //   return;
+          // }
 
           // 创建标签节点（如果不存在）
           if (!tagMap.has(normalizedTag)) {
@@ -623,10 +662,42 @@ const handleDeleteTagWithBookmarks = async (
   tagName: string
 ) => {
   try {
+    console.log("🗑️ 开始删除标签:", { tagPath, tagName });
+
     const allBookmarks = bookmarkStore.customBookmarks;
+    console.log("📊 删除前书签数量:", allBookmarks.length);
+
     // 过滤掉包含该标签的所有书签
-    const updatedBookmarks = allBookmarks.filter(
-      (b: BookmarkItem) => !b.tags || !b.tags.includes(tagPath)
+    const updatedBookmarks = allBookmarks.filter((b: BookmarkItem) => {
+      if (!b.tags || !Array.isArray(b.tags)) {
+        return true;
+      }
+
+      // 检查是否包含该标签
+      const hasTag = b.tags.some((tag) => {
+        // 支持多种匹配方式
+        return (
+          tag === tagPath ||
+          tag.includes(tagPath) ||
+          tagPath.includes(tag) ||
+          tag.endsWith(tagPath) ||
+          tagPath.endsWith(tag)
+        );
+      });
+
+      if (hasTag) {
+        console.log("🗑️ 删除书签:", b.title, "标签:", b.tags);
+        return false;
+      }
+
+      return true;
+    });
+
+    console.log("📊 删除后书签数量:", updatedBookmarks.length);
+    console.log(
+      "📊 删除了",
+      allBookmarks.length - updatedBookmarks.length,
+      "个书签"
     );
 
     await bookmarkStore.saveAllBookmarks(updatedBookmarks);
@@ -641,13 +712,50 @@ const handleDeleteTagWithBookmarks = async (
 // 仅从书签中移除标签
 const handleRemoveTagOnly = async (tagPath: string, tagName: string) => {
   try {
+    console.log("🏷️ 开始移除标签:", { tagPath, tagName });
+
     const allBookmarks = bookmarkStore.customBookmarks;
+    console.log("📊 移除前书签数量:", allBookmarks.length);
+
     // 从所有书签中移除该标签
     const updatedBookmarks = allBookmarks.map((b: BookmarkItem) => {
-      if (b.tags && b.tags.includes(tagPath)) {
-        const newTags = b.tags.filter((tag: string) => tag !== tagPath);
+      if (!b.tags || !Array.isArray(b.tags)) {
+        return b;
+      }
+
+      // 检查是否包含该标签
+      const hasTag = b.tags.some((tag) => {
+        return (
+          tag === tagPath ||
+          tag.includes(tagPath) ||
+          tagPath.includes(tag) ||
+          tag.endsWith(tagPath) ||
+          tagPath.endsWith(tag)
+        );
+      });
+
+      if (hasTag) {
+        const newTags = b.tags.filter((tag: string) => {
+          return !(
+            tag === tagPath ||
+            tag.includes(tagPath) ||
+            tagPath.includes(tag) ||
+            tag.endsWith(tagPath) ||
+            tagPath.endsWith(tag)
+          );
+        });
+
+        console.log(
+          "🏷️ 从书签移除标签:",
+          b.title,
+          "原标签:",
+          b.tags,
+          "新标签:",
+          newTags
+        );
         return { ...b, tags: newTags, updatedAt: Date.now() };
       }
+
       return b;
     });
 

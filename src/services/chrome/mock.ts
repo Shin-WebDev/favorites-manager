@@ -3,10 +3,56 @@
  * 仅用于 Web 开发模式，提供基础的 Mock 数据
  */
 
-// 简单的 Mock 数据
+// 模拟真实的书签树结构
 const mockBookmarkData = [
   { id: '1', title: 'GitHub', url: 'https://github.com' },
   { id: '2', title: 'Vue.js', url: 'https://vuejs.org' },
+  {
+    id: '3',
+    title: '工作',
+    children: [
+      {
+        id: '4',
+        title: '前端',
+        children: [
+          { id: '5', title: 'React', url: 'https://reactjs.org' },
+          { id: '6', title: 'Vue', url: 'https://vuejs.org' },
+          { id: '7', title: 'Angular', url: 'https://angular.io' }
+        ]
+      },
+      {
+        id: '8',
+        title: '后端',
+        children: [
+          { id: '9', title: 'Node.js', url: 'https://nodejs.org' },
+          { id: '10', title: 'Python', url: 'https://python.org' }
+        ]
+      }
+    ]
+  },
+  {
+    id: '11',
+    title: '学习',
+    children: [
+      { id: '12', title: 'MDN', url: 'https://developer.mozilla.org' },
+      { id: '13', title: 'Stack Overflow', url: 'https://stackoverflow.com' }
+    ]
+  },
+  // 系统文件夹 - 应该被过滤掉
+  {
+    id: '14',
+    title: '书签栏',
+    children: [
+      { id: '15', title: '常用网站', url: 'https://example.com' }
+    ]
+  },
+  {
+    id: '16',
+    title: '其他书签',
+    children: [
+      { id: '17', title: '临时书签', url: 'https://temp.com' }
+    ]
+  }
 ]
 
 /**
